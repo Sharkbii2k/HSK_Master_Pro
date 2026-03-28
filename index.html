@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>HSK Master Pro</title>
+  <meta name="theme-color" content="#0a84ff">
+  <style>
+    :root{
+      --bg:#edf3ff;
+      --bg2:#f7f9ff;
+      --card:rgba(255,255,255,.86);
+      --card-strong:rgba(255,255,255,.94);
+      --line:rgba(15,23,42,.1);
+      --line-strong:rgba(15,23,42,.16);
+      --text:#0f172a;
+      --muted:#667085;
+      --blue:#0a84ff;
+      --blue-soft:rgba(10,132,255,.12);
+      --green:#34c759;
+      --green-soft:rgba(52,199,89,.14);
+      --red:#ff453a;
+      --red-soft:rgba(255,69,58,.14);
+      --yellow:#ffcc00;
+      --yellow-soft:rgba(255,204,0,.20);
+      --shadow:0 20px 45px rgba(15,23,42,.12);
+      --radius-xl:28px;
+      --radius-lg:20px;
+      --radius-md:14px;
+      --app-max:1120px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;overflow-x:hidden;-webkit-text-size-adjust:100%}
+    body{
+      margin:0;
+      color:var(--text);
+      font-family:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(10,132,255,.18), transparent 28%),
+        radial-gradient(circle at top right, rgba(52,199,89,.12), transparent 30%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+    }
+    button,input,select,textarea{font:inherit;font-size:16px}
+    .app{max-width:var(--app-max);margin:0 auto;padding:12px;overflow-x:hidden}
+    .glass{
+      background:var(--card);
+      backdrop-filter:blur(18px);
+      -webkit-backdrop-filter:blur(18px);
+      border:1px solid rgba(255,255,255,.7);
+      box-shadow:var(--shadow);
+    }
+    .topbar{
+      position:sticky;top:0;z-index:20;
+      display:grid;grid-template-columns:56px 1fr 56px;align-items:center;
+      gap:8px;padding:10px 12px;margin-bottom:12px;border-radius:24px;
+    }
+    .icon-btn{
+      width:44px;height:44px;border:none;border-radius:14px;background:rgba(255,255,255,.9);
+      display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text);
+      border:1px solid var(--line)
+    }
+    .icon-btn:active{transform:scale(.98)}
+    .brand{text-align:center;min-width:0}
+    .brand h1{margin:0;font-size:clamp(24px,3vw,32px);letter-spacing:-.03em;line-height:1.05}
+    .brand small{display:block;margin-top:4px;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .brand-avatar{width:44px;height:44px;border-radius:14px;object-fit:cover;justify-self:end;border:2px solid rgba(255,255,255,.9)}
+    .layout{display:grid;grid-template-columns:280px 1fr;gap:12px}
+    .sidebar{padding:14px;border-radius:24px;align-self:start;position:sticky;top:76px}
+    .sidebar-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+    .sidebar-head img{width:58px;height:58px;border-radius:18px;object-fit:cover;border:2px solid rgba(255,255,255,.9)}
+    .sidebar-head strong{display:block;font-size:17px}
+    .sidebar-head span{font-size:12px;color:var(--muted)}
+    .tab-list{display:grid;gap:10px}
+    .tab-btn{
+      width:100%;text-align:left;border:none;background:var(--card-strong);border:1px solid var(--line);
+      border-radius:16px;padding:12px 14px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px
+    }
+    .tab-btn.active{border-color:rgba(10,132,255,.28);background:var(--blue-soft);color:#0755b5}
+    .tab-btn b{font-size:15px}.tab-btn span{font-size:12px;color:var(--muted)}
+    .side-section{margin-top:12px;padding:12px;border-radius:18px;background:rgba(255,255,255,.62);border:1px solid var(--line)}
+    .side-section h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+    .side-grid{display:grid;gap:10px}
+    .control-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .control-row label{font-size:14px;font-weight:700}
+    .select,input[type="search"]{
+      width:100%;padding:11px 12px;border-radius:14px;border:1px solid transparent;background:rgba(15,23,42,.05);outline:none
+    }
+    .select:focus,input[type="search"]:focus,textarea:focus,input[type="text"]:focus{
+      border-color:rgba(10,132,255,.35);box-shadow:0 0 0 4px rgba(10,132,255,.10);background:#fff
+    }
+    .switch{position:relative;width:50px;height:30px;display:inline-flex;flex-shrink:0}
+    .switch input{display:none}
+    .slider{position:absolute;inset:0;border-radius:999px;background:rgba(120,120,128,.24);cursor:pointer;transition:.24s}
+    .slider:before{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.16);transition:.24s}
+    .switch input:checked + .slider{background:var(--green)}
+    .switch input:checked + .slider:before{transform:translateX(20px)}
+    .content{display:grid;gap:12px}
+    .panel{padding:14px;border-radius:24px}
+    .summary{display:grid;grid-template-columns:1fr;gap:10px}.summary.level-only{max-width:360px;margin:0 auto}.level-card{text-align:center;padding:18px 20px;border-radius:20px;background:rgba(255,255,255,.72);border:1px solid var(--line)}.level-card small{display:block;color:var(--muted);margin-bottom:6px;font-size:15px}.level-card strong{display:block;font-size:34px;letter-spacing:-.03em}
+    .stat{padding:12px;border-radius:18px;background:rgba(255,255,255,.72);border:1px solid var(--line)}
+    .stat small{display:block;color:var(--muted);margin-bottom:4px}
+    .stat strong{font-size:22px}
+    .panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+    .panel-head h2{margin:0;font-size:20px}
+    .panel-head p{margin:4px 0 0;color:var(--muted);font-size:14px}
+    .toolbar{display:flex;gap:8px;flex-wrap:wrap}.toolbar.center{justify-content:center}.typing-top-search{margin-bottom:10px}.typing-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.inline-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:14px;background:#fff;border:1px solid var(--line);min-height:46px}.inline-toggle span{font-weight:700;font-size:14px}
+    .btn{
+      border:none;border-radius:14px;padding:10px 14px;cursor:pointer;background:#fff;border:1px solid var(--line);color:var(--text)
+    }
+    .btn.primary{background:var(--blue);color:#fff;border-color:transparent}
+    .btn.soft{background:var(--blue-soft);color:#0755b5;border-color:transparent}
+    .btn.warn{background:rgba(255,69,58,.08);color:#b42318}
+    .table-card{overflow:hidden}
+    .table-wrap{overflow:auto;max-height:calc(100vh - 290px)}
+    table{width:100%;min-width:700px;border-collapse:separate;border-spacing:0;table-layout:fixed}
+    thead th{position:sticky;top:0;z-index:2;background:rgba(255,255,255,.94);font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    th,td{padding:10px 8px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);text-align:center;vertical-align:middle}
+    th:last-child,td:last-child{border-right:none}
+    tbody tr:last-child td{border-bottom:none}
+    tbody tr.pending{background:rgba(255,204,0,.08)}
+    tbody tr.correct{background:rgba(52,199,89,.08)}
+    tbody tr.wrong{background:rgba(255,69,58,.08)}
+    tbody tr.typing{background:rgba(10,132,255,.08)}
+    .hanzi-cell{font-family:"Kaiti SC","STKaiti","KaiTi",serif;font-size:30px;line-height:1;white-space:nowrap;cursor:pointer;user-select:none}
+    .pinyin-cell,.meaning-cell,.result-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .practice-input{width:100%;min-width:84px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 10px;text-align:center;font-size:16px}
+    .result-box{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700}
+    .lamp{width:11px;height:11px;border-radius:50%;background:#cdd5df;box-shadow:0 0 0 4px rgba(205,213,223,.22)}
+    .lamp.green{background:var(--green);box-shadow:0 0 0 4px rgba(52,199,89,.18)}
+    .lamp.red{background:var(--red);box-shadow:0 0 0 4px rgba(255,69,58,.16)}
+    .lamp.yellow{background:var(--yellow);box-shadow:0 0 0 4px rgba(255,204,0,.22)}
+    .lamp.blue{background:var(--blue);box-shadow:0 0 0 4px rgba(10,132,255,.14)}
+    .flash-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:12px}
+    .flash-card{padding:20px;border-radius:24px;background:rgba(255,255,255,.72);border:1px solid var(--line);min-height:360px;display:flex;flex-direction:column;justify-content:space-between}
+    .flash-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+    .flash-top small{color:var(--muted)}
+    .flash-hanzi{font-family:"Kaiti SC","STKaiti","KaiTi",serif;font-size:clamp(60px,8vw,100px);line-height:1.05;text-align:center;margin:24px 0 10px;white-space:nowrap}
+    .flash-pinyin,.flash-meaning{text-align:center;font-size:22px;margin:6px 0}
+    .flash-meaning{font-weight:800}
+    .flash-actions,.quick-grid{display:flex;gap:8px;flex-wrap:wrap}.flash-actions{justify-content:center}
+    .quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .mini-card{padding:14px;border-radius:18px;background:rgba(255,255,255,.72);border:1px solid var(--line)}
+    .mini-card h3{margin:0 0 8px;font-size:14px}
+    .mini-card p{margin:0;color:var(--muted);font-size:13px}
+    .reflex-grid{display:grid;grid-template-columns:1fr;gap:12px}
+    .reflex-stage,.story-stage{padding:18px;border-radius:24px;background:rgba(255,255,255,.72);border:1px solid var(--line)}
+    .reflex-vn{font-size:clamp(22px,3.2vw,34px);font-weight:800;line-height:1.35;margin:8px 0 14px}
+    .reflex-cn{font-family:"Kaiti SC","STKaiti","KaiTi",serif;font-size:clamp(26px,4vw,42px);line-height:1.35;margin:10px 0 6px}
+    .reflex-pinyin{font-size:22px;margin:0;color:#0a4ea3}
+    .countdown{display:inline-flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:50%;font-size:28px;font-weight:800;background:var(--blue-soft);color:#0755b5}
+    .meta-line{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+    .chip{display:inline-flex;align-items:center;gap:6px;padding:8px 10px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:13px;font-weight:700}
+    .story-text{font-size:18px;line-height:1.9;white-space:pre-wrap;margin-top:14px}
+    .story-pinyin,.story-vn{white-space:pre-wrap;line-height:1.8;margin-top:12px;font-size:15px;color:var(--muted)}
+    .history-list{display:grid;gap:10px}.marked-list{display:grid;gap:10px}.marked-empty{padding:14px;border-radius:16px;background:rgba(255,255,255,.72);border:1px solid var(--line);color:var(--muted)}
+    .history-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.72);border:1px solid var(--line)}
+    .history-item strong{display:block}.history-item span{font-size:12px;color:var(--muted)}
+    .muted{color:var(--muted)}
+    .hide{display:none!important}
+    .drawer-backdrop{display:none}
+    @media (max-width: 960px){
+      .layout{grid-template-columns:1fr}
+      .sidebar{position:fixed;left:12px;top:12px;bottom:12px;width:min(320px,calc(100vw - 24px));z-index:40;transform:translateX(calc(-100% - 24px));transition:.28s ease;margin:0}
+      body.drawer-open .sidebar{transform:translateX(0)}
+      .drawer-backdrop{display:block;position:fixed;inset:0;background:rgba(15,23,42,.28);opacity:0;pointer-events:none;transition:.28s ease;z-index:30}
+      body.drawer-open .drawer-backdrop{opacity:1;pointer-events:auto}
+      .flash-grid,.reflex-grid{grid-template-columns:1fr}
+      .table-wrap{max-height:none}
+      .typing-controls{grid-template-columns:1fr}
+    }
+    @media (max-width: 640px){
+      .app{padding:10px}
+      .panel,.sidebar,.topbar{border-radius:22px}
+      .summary{grid-template-columns:1fr}
+      th,td{padding:8px 6px}
+      .hanzi-cell{font-size:26px}
+      .flash-pinyin,.flash-meaning{font-size:18px}
+      .story-text{font-size:17px}
+    }
+  </style>
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+</head>
+<body>
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <div class="app">
+    <header class="topbar glass">
+      <button class="icon-btn" id="menuBtn" aria-label="Mở menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18"/><path d="M3 12h18"/><path d="M3 18h18"/></svg>
+      </button>
+      <div class="brand">
+        <h1>HSK Master Pro</h1>
+        <small>Học Tiếng Trung cùng Gwang Ji 광 지</small>
+      </div>
+      <img src="icon.jpeg" alt="Icon app" class="brand-avatar">
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar glass" id="sidebar">
+        <div class="sidebar-head">
+          <img src="icon.jpeg" alt="Icon của bạn">
+          <div>
+            <strong>HSK Master Pro</strong>
+            <span>Nghe • Nói • Đọc • Gõ</span>
+          </div>
+        </div>
+        <section class="side-section" style="margin-top:0">
+          <h3>Tên cấp độ</h3>
+          <div class="side-grid">
+            <select id="levelSelect" class="select"></select>
+          </div>
+        </section>
+        <div class="tab-list" id="tabList">
+          <button class="tab-btn active" data-tab="typing"><div><b>Gõ Hán tự</b><span>Bảng luyện gõ ngắn gọn</span></div><span>01</span></button>
+          <button class="tab-btn" data-tab="flashcard"><div><b>Flashcard</b><span>Từ vựng có audio</span></div><span>02</span></button>
+          <button class="tab-btn" data-tab="reflex"><div><b>Luyện phản xạ</b><span>Câu Việt → Trung</span></div><span>03</span></button>
+          <button class="tab-btn" data-tab="story"><div><b>Luyện Nghe Nói</b><span>Nghe truyện theo cấp</span></div><span>04</span></button>
+        </div>
+
+        <section class="side-section">
+          <h3>Thiết lập học</h3>
+          <div class="side-grid">
+            <div>
+              <label class="muted" for="speechRate">Tốc độ phát âm</label>
+              <select id="speechRate" class="select">
+                <option value="0.65">Chậm</option>
+                <option value="0.85" selected>Vừa</option>
+                <option value="1">Nhanh</option>
+              </select>
+            </div>
+            <div class="control-row">
+              <label for="autoReflex">Phản xạ tự động</label>
+              <label class="switch"><input type="checkbox" id="autoReflex" checked><span class="slider"></span></label>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <main class="content">
+        <section class="panel glass">
+          <div class="summary level-only" id="summaryCards"></div>
+        </section>
+
+        <section class="panel glass tab-panel" id="panel-typing">
+          <div class="panel-head">
+            <div>
+              <h2>Gõ Hán tự</h2>
+              <p>Bảng gọn hơn, nghĩa ngắn gọn nhất, Hán tự font Kaiti và luôn nằm trên một hàng.</p>
+            </div>
+          </div>
+          <div class="typing-top-search">
+            <input type="search" id="typingSearch" placeholder="Tìm từ vựng...">
+          </div>
+          <div class="typing-controls">
+            <button class="btn" id="focusWrongBtn">Ôn từ hay sai</button>
+            <div class="inline-toggle"><span>Hiện Hán tự</span><label class="switch"><input type="checkbox" id="toggleHanzi" checked><span class="slider"></span></label></div>
+            <div class="inline-toggle"><span>Hiện Pinyin</span><label class="switch"><input type="checkbox" id="togglePinyin" checked><span class="slider"></span></label></div>
+          </div>
+          <div class="table-card glass">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:58px">STT</th>
+                    <th style="width:110px">Hán tự</th>
+                    <th style="width:134px">Pinyin</th>
+                    <th style="width:128px">Nghĩa</th>
+                    <th style="width:120px">Ôn tập</th>
+                    <th style="width:126px">Kết quả</th>
+                  </tr>
+                </thead>
+                <tbody id="typingBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel glass tab-panel hide" id="panel-flashcard">
+          <div class="panel-head">
+            <div>
+              <h2>Flashcard</h2>
+              <p>Từ vựng đầy đủ theo cấp độ, có Hán tự, pinyin, nghĩa tiếng Việt và nút phát âm.</p>
+            </div>
+            <div class="toolbar">
+              <button class="btn" id="shuffleFlashBtn">Trộn thẻ</button>
+              <button class="btn soft" id="toggleFlashAnswerBtn">Ẩn/Hiện đáp án</button>
+            </div>
+          </div>
+          <div class="flash-grid">
+            <div class="flash-card">
+              <div>
+                <div class="flash-top">
+                  <div>
+                    <small id="flashMeta">HSK1 • 1 / 1</small>
+                    <div class="flash-hanzi" id="flashHanzi">爱</div>
+                  </div>
+                  <button class="btn" id="flashSpeakBtn">🔊 Phát âm</button>
+                </div>
+                <div class="flash-pinyin" id="flashPinyin">ài</div>
+                <div class="flash-meaning" id="flashMeaning">yêu</div><div style="margin-top:8px;color:var(--muted);font-size:12px">Flashcard hiển thị nghĩa Việt đầy đủ theo cấp độ</div>
+              </div>
+              <div class="flash-actions center">
+                <button class="btn" id="flashPrevBtn">← Trước</button>
+                <button class="btn primary" id="flashFlipBtn">Lật thẻ</button>
+                <button class="btn" id="flashNextBtn">Sau →</button>
+              </div>
+            </div>
+            <div class="quick-grid">
+              <div class="mini-card"><h3>Tên cấp độ</h3><p id="flashLevelName" style="text-align:center;font-weight:800;color:var(--text)">HSK1</p></div>
+              <div class="mini-card"><h3>Thao tác nhanh</h3><div class="toolbar center"><button class="btn" id="flashMarkBtn">⭐ Đánh dấu khó</button></div></div>
+              <div class="mini-card" style="grid-column:1 / -1"><h3>Từ khó đã đánh dấu</h3><div class="marked-list" id="markedWordsList"></div></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel glass tab-panel hide" id="panel-reflex">
+          <div class="panel-head">
+            <div>
+              <h2>Luyện phản xạ</h2>
+              <p>Hiện câu tiếng Việt, đếm ngược 3 giây, sau đó hiện tiếng Trung + pinyin và tự phát audio.</p>
+            </div>
+          </div>
+          <div class="reflex-grid">
+            <div class="reflex-stage">
+              <div class="meta-line">
+                <span class="chip" id="reflexMeta">HSK1 • Câu 1</span>
+                <span class="chip" id="reflexModeText">Tự động</span>
+              </div>
+              <div class="reflex-vn" id="reflexVn">Nhìn câu tiếng Việt, thử nói tiếng Trung trong đầu trước.</div>
+              <div class="countdown" id="countdownCircle">3</div>
+              <div class="reflex-cn hide" id="reflexCn">你好！</div>
+              <p class="reflex-pinyin hide" id="reflexPinyin">nǐ hǎo!</p>
+                          <div class="toolbar center" style="margin-top:18px">
+                <button class="btn primary" id="reflexStartBtn">Bắt đầu</button>
+                <button class="btn" id="reflexPauseBtn">Tạm dừng</button>
+                <button class="btn" id="reflexNextBtn">Câu mới</button>
+              </div>
+              <div class="toolbar center" style="margin-top:10px">
+                <button class="btn" id="reflexRevealBtn">Hiện đáp án</button>
+                <button class="btn" id="reflexSpeakBtn">🔊 Phát âm</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel glass tab-panel hide" id="panel-story">
+          <div class="panel-head">
+            <div>
+              <h2>Luyện Nghe Nói</h2>
+              <p>Nghe truyện ngắn theo cấp độ. Cấp càng cao, nội dung càng dài hơn.</p>
+            </div>
+            <div class="toolbar">
+              <button class="btn primary" id="newStoryBtn">Đổi truyện</button>
+              <button class="btn" id="storySpeakBtn">🔊 Đọc truyện</button>
+            </div>
+          </div>
+          <div class="story-stage">
+            <div class="meta-line"><span class="chip" id="storyMeta">HSK1</span></div>
+            <h3 id="storyTitle" style="margin:0">Câu chuyện</h3>
+            <div class="story-text" id="storyText"></div>
+            <div class="story-pinyin" id="storyPinyin"></div>
+            <div class="story-vn" id="storyVn"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="hsk-data.js"></script>
+  <script>
+    const STORAGE_KEY = 'hsk-master-pro-state-v2-full-data';
+    const LEVELS = Object.keys(window.HSK_DATA.levels);
+    const DEFAULT_STATE = {
+      level: 'HSK1',
+      activeTab: 'typing',
+      showHanzi: true,
+      showPinyin: true,
+      speechRate: 0.85,
+      autoReflex: true,
+      typingStats: {correct: 0, wrong: 0, pending: 0, typing: 0, searched: ''},
+      wrongWords: {},
+      seenFlashcards: {},
+      markedWords: {},
+      history: [],
+      lastStoryIndex: {},
+      lastReflexIndex: {},
+      lastFlashIndex: {}
+    };
+
+    const REFLEX_DATA = {
+      HSK1: [
+        {vn:'Xin chào!', cn:'你好！', py:'nǐ hǎo!'},
+        {vn:'Cảm ơn bạn.', cn:'谢谢你。', py:'xiè xie nǐ.'},
+        {vn:'Tôi là người Việt Nam.', cn:'我是越南人。', py:'wǒ shì Yuènán rén.'},
+        {vn:'Bạn tên là gì?', cn:'你叫什么名字？', py:'nǐ jiào shén me míng zi?'},
+        {vn:'Hôm nay tôi rất vui.', cn:'今天我很高兴。', py:'jīn tiān wǒ hěn gāo xìng.'},
+        {vn:'Tôi muốn uống trà.', cn:'我想喝茶。', py:'wǒ xiǎng hē chá.'},
+        {vn:'Ngày mai bạn có đi không?', cn:'明天你去吗？', py:'míng tiān nǐ qù ma?'},
+        {vn:'Tạm biệt, hẹn gặp lại.', cn:'再见，回头见。', py:'zài jiàn, huí tóu jiàn.'}
+      ],
+      HSK2: [
+        {vn:'Hôm nay trời rất nóng.', cn:'今天天气很热。', py:'jīn tiān tiān qì hěn rè.'},
+        {vn:'Tôi đang học tiếng Trung.', cn:'我在学汉语。', py:'wǒ zài xué Hànyǔ.'},
+        {vn:'Bạn có thể giúp tôi không?', cn:'你可以帮我吗？', py:'nǐ kě yǐ bāng wǒ ma?'},
+        {vn:'Tôi muốn mua một cái áo.', cn:'我想买一件衣服。', py:'wǒ xiǎng mǎi yí jiàn yī fu.'},
+        {vn:'Cuối tuần bạn làm gì?', cn:'周末你做什么？', py:'zhōu mò nǐ zuò shén me?'},
+        {vn:'Chúng ta đi ăn cơm nhé.', cn:'我们去吃饭吧。', py:'wǒ men qù chī fàn ba.'},
+        {vn:'Tôi ở gần trường học.', cn:'我住在学校附近。', py:'wǒ zhù zài xué xiào fù jìn.'},
+        {vn:'Bạn nói chậm một chút được không?', cn:'你可以说慢一点吗？', py:'nǐ kě yǐ shuō màn yì diǎn ma?'},
+        {vn:'Tôi đã hiểu rồi.', cn:'我明白了。', py:'wǒ míng bai le.'},
+        {vn:'Hôm nay tôi bận, ngày mai được không?', cn:'我今天很忙，明天可以吗？', py:'wǒ jīn tiān hěn máng, míng tiān kě yǐ ma?'}
+      ],
+      HSK3: [
+        {vn:'Tôi cảm thấy món ăn này rất ngon.', cn:'我觉得这个菜很好吃。', py:'wǒ jué de zhè ge cài hěn hǎo chī.'},
+        {vn:'Nếu có thời gian, tôi sẽ gọi điện cho bạn.', cn:'如果有时间，我会给你打电话。', py:'rú guǒ yǒu shí jiān, wǒ huì gěi nǐ dǎ diàn huà.'},
+        {vn:'Anh ấy vừa tan làm và đang trên đường về nhà.', cn:'他刚下班，正在回家的路上。', py:'tā gāng xià bān, zhèng zài huí jiā de lù shàng.'},
+        {vn:'Cuộc họp bắt đầu lúc chín giờ sáng.', cn:'会议上午九点开始。', py:'huì yì shàng wǔ jiǔ diǎn kāi shǐ.'},
+        {vn:'Tôi đã chuẩn bị xong tài liệu rồi.', cn:'我已经把材料准备好了。', py:'wǒ yǐ jīng bǎ cái liào zhǔn bèi hǎo le.'},
+        {vn:'Bạn nên nghỉ ngơi sớm một chút.', cn:'你应该早点休息。', py:'nǐ yīng gāi zǎo diǎn xiū xi.'},
+        {vn:'Tôi muốn đổi sang chỗ ngồi gần cửa sổ.', cn:'我想换到靠窗的座位。', py:'wǒ xiǎng huàn dào kào chuāng de zuò wèi.'},
+        {vn:'Công việc hôm nay không khó lắm.', cn:'今天的工作不太难。', py:'jīn tiān de gōng zuò bú tài nán.'},
+        {vn:'Bạn có thể giới thiệu cho tôi không?', cn:'你可以给我介绍一下吗？', py:'nǐ kě yǐ gěi wǒ jiè shào yí xià ma?'},
+        {vn:'Chúng tôi thường luyện nghe sau giờ học.', cn:'我们常常下课以后练习听力。', py:'wǒ men cháng cháng xià kè yǐ hòu liàn xí tīng lì.'},
+        {vn:'Tôi không chắc câu này có đúng hay không.', cn:'我不确定这句话对不对。', py:'wǒ bú què dìng zhè jù huà duì bú duì.'},
+        {vn:'Lần sau tôi sẽ cố gắng hơn.', cn:'下次我会更努力。', py:'xià cì wǒ huì gèng nǔ lì.'}
+      ],
+      HSK4: [
+        {vn:'Mặc dù hôm nay mưa to, chúng tôi vẫn đến đúng giờ.', cn:'虽然今天下大雨，我们还是按时到了。', py:'suī rán jīn tiān xià dà yǔ, wǒ men hái shì àn shí dào le.'},
+        {vn:'Tôi đã quen với cuộc sống ở thành phố này.', cn:'我已经习惯了这个城市的生活。', py:'wǒ yǐ jīng xí guàn le zhè ge chéng shì de shēng huó.'},
+        {vn:'Nếu gặp khó khăn, bạn cứ nói với tôi.', cn:'如果遇到困难，你就告诉我。', py:'rú guǒ yù dào kùn nan, nǐ jiù gào su wǒ.'},
+        {vn:'Bài viết này không những dài mà còn khá khó hiểu.', cn:'这篇文章不仅长，而且比较难懂。', py:'zhè piān wén zhāng bù jǐn cháng, ér qiě bǐ jiào nán dǒng.'},
+        {vn:'Tôi hy vọng tương lai có cơ hội làm việc tại Trung Quốc.', cn:'我希望将来有机会在中国工作。', py:'wǒ xī wàng jiāng lái yǒu jī huì zài Zhōng guó gōng zuò.'},
+        {vn:'Cuộc họp bị hoãn vì giám đốc chưa tới.', cn:'因为经理还没到，所以会议推迟了。', py:'yīn wèi jīng lǐ hái méi dào, suǒ yǐ huì yì tuī chí le.'},
+        {vn:'Bạn nên sắp xếp thời gian hợp lý hơn.', cn:'你应该把时间安排得更合理一些。', py:'nǐ yīng gāi bǎ shí jiān ān pái de gèng hé lǐ yì xiē.'},
+        {vn:'Tôi vừa nghe xong một tin rất quan trọng.', cn:'我刚听到一个很重要的消息。', py:'wǒ gāng tīng dào yí ge hěn zhòng yào de xiāo xi.'},
+        {vn:'Dù bận thế nào, tôi cũng sẽ cố gắng tham gia.', cn:'不管多忙，我都会尽量参加。', py:'bù guǎn duō máng, wǒ dōu huì jìn liàng cān jiā.'},
+        {vn:'Luyện tập thường xuyên sẽ giúp phát âm tốt hơn.', cn:'经常练习会帮助你把发音说得更准确。', py:'jīng cháng liàn xí huì bāng zhù nǐ bǎ fā yīn shuō de gèng zhǔn què.'},
+        {vn:'Tôi muốn hỏi ý kiến của mọi người trước khi quyết định.', cn:'我想在决定以前先听听大家的意见。', py:'wǒ xiǎng zài jué dìng yǐ qián xiān tīng ting dà jiā de yì jiàn.'},
+        {vn:'Cuốn sách này mô tả khá rõ cuộc sống của người trẻ.', cn:'这本书把年轻人的生活描写得很清楚。', py:'zhè běn shū bǎ nián qīng rén de shēng huó miáo xiě de hěn qīng chu.'},
+        {vn:'Bạn càng luyện nói nhiều, phản xạ càng nhanh.', cn:'你说得越多，反应就会越快。', py:'nǐ shuō de yuè duō, fǎn yìng jiù huì yuè kuài.'},
+        {vn:'Chúng tôi đã thảo luận vấn đề này rất lâu.', cn:'我们已经讨论这个问题很久了。', py:'wǒ men yǐ jīng tǎo lùn zhè ge wèn tí hěn jiǔ le.'}
+      ],
+      HSK5: [
+        {vn:'So với lo lắng mù quáng, hành động ngay sẽ hiệu quả hơn nhiều.', cn:'与其盲目担心，不如立刻采取行动。', py:'yǔ qí máng mù dān xīn, bù rú lì kè cǎi qǔ xíng dòng.'},
+        {vn:'Báo cáo này phản ánh khá đầy đủ tình hình hiện nay của thị trường.', cn:'这份报告比较全面地反映了目前的市场情况。', py:'zhè fèn bào gào bǐ jiào quán miàn de fǎn yìng le mù qián de shì chǎng qíng kuàng.'},
+        {vn:'Muốn nâng cao trình độ, chỉ dựa vào trí nhớ là chưa đủ.', cn:'要想提高水平，仅仅依靠记忆是远远不够的。', py:'yào xiǎng tí gāo shuǐ píng, jǐn jǐn yī kào jì yì shì yuǎn yuǎn bú gòu de.'},
+        {vn:'Anh ấy luôn giữ thái độ bình tĩnh trước mọi thay đổi bất ngờ.', cn:'他总能在突发变化面前保持冷静的态度。', py:'tā zǒng néng zài tū fā biàn huà miàn qián bǎo chí lěng jìng de tài dù.'},
+        {vn:'Việc học ngôn ngữ đòi hỏi tích lũy lâu dài chứ không thể nóng vội.', cn:'语言学习需要长期积累，不能急于求成。', py:'yǔ yán xué xí xū yào cháng qī jī lěi, bù néng jí yú qiú chéng.'},
+        {vn:'Miễn là xác định đúng mục tiêu, bạn sẽ không dễ dàng bỏ cuộc.', cn:'只要目标明确，你就不会轻易放弃。', py:'zhǐ yào mù biāo míng què, nǐ jiù bú huì qīng yì fàng qì.'},
+        {vn:'Công ty đang cân nhắc điều chỉnh kế hoạch đào tạo cho nhân viên mới.', cn:'公司正在考虑调整新员工的培训计划。', py:'gōng sī zhèng zài kǎo lǜ tiáo zhěng xīn yuán gōng de péi xùn jì huà.'},
+        {vn:'Quan điểm của anh ấy tuy khác nhưng rất đáng để tham khảo.', cn:'他的观点虽然不同，但非常值得参考。', py:'tā de guān diǎn suī rán bù tóng, dàn fēi cháng zhí dé cān kǎo.'},
+        {vn:'Bài diễn thuyết ngắn gọn nhưng đã truyền đạt rất rõ trọng tâm.', cn:'这次演讲虽然简短，却把重点表达得很清楚。', py:'zhè cì yǎn jiǎng suī rán jiǎn duǎn, què bǎ zhòng diǎn biǎo dá de hěn qīng chu.'},
+        {vn:'Khi gặp áp lực, điều quan trọng nhất là điều chỉnh tâm trạng kịp thời.', cn:'遇到压力的时候，最重要的是及时调整情绪。', py:'yù dào yā lì de shí hou, zuì zhòng yào de shì jí shí tiáo zhěng qíng xù.'},
+        {vn:'Chúng ta cần đánh giá vấn đề này từ nhiều góc độ khác nhau.', cn:'我们需要从不同的角度来评估这个问题。', py:'wǒ men xū yào cóng bù tóng de jiǎo dù lái píng gū zhè ge wèn tí.'},
+        {vn:'Năng lực giao tiếp tốt giúp hợp tác hiệu quả hơn trong công việc.', cn:'良好的沟通能力有助于提高工作中的合作效率。', py:'liáng hǎo de gōu tōng néng lì yǒu zhù yú tí gāo gōng zuò zhōng de hé zuò xiào lǜ.'},
+        {vn:'Nếu không chú ý chi tiết, rất dễ ảnh hưởng đến kết quả cuối cùng.', cn:'如果不注意细节，很容易影响最终的结果。', py:'rú guǒ bú zhù yì xì jié, hěn róng yì yǐng xiǎng zuì zhōng de jié guǒ.'},
+        {vn:'Không ai thành công chỉ nhờ may mắn.', cn:'没有人仅仅靠运气就能获得成功。', py:'méi yǒu rén jǐn jǐn kào yùn qì jiù néng huò dé chéng gōng.'},
+        {vn:'Để thích nghi với môi trường mới, tôi đã chủ động kết bạn với đồng nghiệp.', cn:'为了适应新的环境，我主动和同事交朋友。', py:'wèi le shì yìng xīn de huán jìng, wǒ zhǔ dòng hé tóng shì jiāo péng you.'},
+        {vn:'Bạn càng chuẩn bị kỹ, lúc trình bày càng tự tin.', cn:'你准备得越充分，发言的时候就越自信。', py:'nǐ zhǔn bèi de yuè chōng fèn, fā yán de shí hou jiù yuè zì xìn.'}
+      ],
+      HSK6: [
+        {vn:'Trong môi trường cạnh tranh khốc liệt, năng lực học hỏi liên tục quan trọng hơn kinh nghiệm cũ.', cn:'在竞争激烈的环境中，持续学习的能力往往比过去的经验更重要。', py:'zài jìng zhēng jī liè de huán jìng zhōng, chí xù xué xí de néng lì wǎng wǎng bǐ guò qù de jīng yàn gèng zhòng yào.'},
+        {vn:'Một người chỉ khi dám đối diện khuyết điểm của mình thì mới thật sự trưởng thành.', cn:'一个人只有敢于面对自己的缺点，才算真正成熟。', py:'yí ge rén zhǐ yǒu gǎn yú miàn duì zì jǐ de quē diǎn, cái suàn zhēn zhèng chéng shú.'},
+        {vn:'Việc phán đoán vấn đề nếu chỉ dựa vào hiện tượng bề mặt thường dễ dẫn đến sai lệch.', cn:'判断问题如果只停留在表面现象上，往往容易产生偏差。', py:'pàn duàn wèn tí rú guǒ zhǐ tíng liú zài biǎo miàn xiàn xiàng shàng, wǎng wǎng róng yì chǎn shēng piān chā.'},
+        {vn:'Dù lập trường khác nhau, đôi bên vẫn nên giữ thái độ tôn trọng lẫn nhau.', cn:'即使立场不同，双方也应该保持相互尊重的态度。', py:'jí shǐ lì chǎng bù tóng, shuāng fāng yě yīng gāi bǎo chí xiāng hù zūn zhòng de tài dù.'},
+        {vn:'Thay vì than phiền hoàn cảnh, chủ động điều chỉnh chiến lược mới là cách thực tế hơn.', cn:'与其抱怨环境，不如主动调整策略，这样更现实。', py:'yǔ qí bào yuàn huán jìng, bù rú zhǔ dòng tiáo zhěng cè lüè, zhè yàng gèng xiàn shí.'},
+        {vn:'Muốn nâng cao năng lực diễn đạt, ngoài vốn từ còn cần khả năng tổ chức logic.', cn:'要想提升表达能力，除了词汇积累，还需要较强的逻辑组织能力。', py:'yào xiǎng tí shēng biǎo dá néng lì, chú le cí huì jī lěi, hái xū yào jiào qiáng de luó jí zǔ zhī néng lì.'},
+        {vn:'Nhiều quyết định tưởng như ngẫu nhiên, thực ra đều có nguyên nhân sâu xa phía sau.', cn:'许多看似偶然的决定，其实背后都有更深层的原因。', py:'xǔ duō kàn sì ǒu rán de jué dìng, qí shí bèi hòu dōu yǒu gèng shēn céng de yuán yīn.'},
+        {vn:'Khi đối mặt với thông tin phức tạp, điều cần thiết là bình tĩnh phân tích thay vì vội kết luận.', cn:'面对复杂的信息，最需要的是冷静分析，而不是匆忙下结论。', py:'miàn duì fù zá de xìn xī, zuì xū yào de shì lěng jìng fēn xī, ér bú shì cōng máng xià jié lùn.'},
+        {vn:'Khả năng phối hợp hiệu quả thường quyết định một tập thể có thể tiến xa đến đâu.', cn:'高效的协作能力，往往决定了一个团队最终能够走多远。', py:'gāo xiào de xié zuò néng lì, wǎng wǎng jué dìng le yí ge tuán duì zuì zhōng néng gòu zǒu duō yuǎn.'},
+        {vn:'Nếu không kịp thời tổng kết kinh nghiệm, những sai lầm cũ rất dễ lặp lại.', cn:'如果不能及时总结经验，过去的错误很容易再次出现。', py:'rú guǒ bù néng jí shí zǒng jié jīng yàn, guò qù de cuò wù hěn róng yì zài cì chū xiàn.'},
+        {vn:'Thái độ khiêm tốn không những giúp người ta tiến bộ mà còn khiến người khác sẵn sàng hợp tác hơn.', cn:'谦虚的态度不仅能帮助一个人进步，也会让别人更愿意与他合作。', py:'qiān xū de tài dù bù jǐn néng bāng zhù yí ge rén jìn bù, yě huì ràng bié rén gèng yuàn yì yǔ tā hé zuò.'},
+        {vn:'Điều khó nhất không phải là bắt đầu, mà là kiên trì đến cùng sau khi đã bắt đầu.', cn:'最困难的并不是开始，而是在开始之后依然坚持到底。', py:'zuì kùn nan de bìng bú shì kāi shǐ, ér shì zài kāi shǐ zhī hòu yī rán jiān chí dào dǐ.'},
+        {vn:'Một ngôn ngữ sống không chỉ nằm trong từ điển mà còn phản ánh thói quen và tư duy của người nói.', cn:'一种活的语言不仅存在于词典里，还反映在使用者的习惯和思维方式中。', py:'yì zhǒng huó de yǔ yán bù jǐn cún zài yú cí diǎn lǐ, hái fǎn yìng zài shǐ yòng zhě de xí guàn hé sī wéi fāng shì zhōng.'},
+        {vn:'Sự khác biệt giữa người có tầm nhìn xa và người nôn nóng thường nằm ở khả năng chờ đợi đúng lúc.', cn:'有远见的人和急于求成的人之间的差别，往往体现在是否懂得等待合适的时机。', py:'yǒu yuǎn jiàn de rén hé jí yú qiú chéng de rén zhī jiān de chā bié, wǎng wǎng tǐ xiàn zài shì fǒu dǒng de děng dài hé shì de shí jī.'},
+        {vn:'Khi tri thức được chuyển hóa thành hành động, giá trị của nó mới thật sự được thể hiện.', cn:'当知识被转化为行动的时候，它的价值才真正体现出来。', py:'dāng zhī shi bèi zhuǎn huà wéi xíng dòng de shí hou, tā de jià zhí cái zhēn zhèng tǐ xiàn chū lái.'},
+        {vn:'Việc mở rộng tầm nhìn đòi hỏi chúng ta liên tục tiếp xúc với những quan điểm khác mình.', cn:'扩大视野意味着我们需要不断接触与自己不同的观点。', py:'kuò dà shì yě yì wèi zhe wǒ men xū yào bù duàn jiē chù yǔ zì jǐ bù tóng de guān diǎn.'},
+        {vn:'Một khi đã xác định rõ mục tiêu dài hạn, những dao động ngắn hạn sẽ không còn quá đáng sợ.', cn:'一旦把长期目标确定下来，短期的波动就不会显得那么可怕。', py:'yí dàn bǎ cháng qī mù biāo què dìng xià lái, duǎn qī de bō dòng jiù bú huì xiǎn de nà me kě pà.'},
+        {vn:'Người biết lắng nghe thường hiểu vấn đề sâu hơn người chỉ chăm chăm muốn thể hiện bản thân.', cn:'善于倾听的人，往往比急着表现自己的人更能深入理解问题。', py:'shàn yú qīng tīng de rén, wǎng wǎng bǐ jí zhe biǎo xiàn zì jǐ de rén gèng néng shēn rù lǐ jiě wèn tí.'}
+      ]
+    };
+
+    const STORY_DATA = {
+      HSK1: [
+        {title:'我和朋友', cn:'我有一个中国朋友。她叫小美。她会说汉语，也会说英语。我们常常一起学习。今天我们在学校喝茶，聊天，很高兴。', py:'wǒ yǒu yí ge Zhōng guó péng you. tā jiào Xiǎo Měi. tā huì shuō Hànyǔ, yě huì shuō Yīngyǔ. wǒ men cháng cháng yì qǐ xué xí. jīn tiān wǒ men zài xué xiào hē chá, liáo tiān, hěn gāo xìng.', vn:'Tôi có một người bạn Trung Quốc. Cô ấy tên là Tiểu Mỹ. Cô ấy biết nói tiếng Trung, cũng biết nói tiếng Anh. Chúng tôi thường cùng nhau học. Hôm nay chúng tôi uống trà và trò chuyện ở trường, rất vui.'},
+        {title:'明天见', cn:'今天我很忙，要去工作。晚上我给妈妈打电话。妈妈说：明天回来吃饭吧。 我说：好，明天见！', py:'jīn tiān wǒ hěn máng, yào qù gōng zuò. wǎn shang wǒ gěi mā ma dǎ diàn huà. mā ma shuō: míng tiān huí lái chī fàn ba. wǒ shuō: hǎo, míng tiān jiàn!', vn:'Hôm nay tôi rất bận, phải đi làm. Buổi tối tôi gọi điện cho mẹ. Mẹ nói: ngày mai về ăn cơm nhé. Tôi nói: được, mai gặp!'},
+        {title:'在饭馆', cn:'中午我和老师去饭馆吃饭。老师喝茶，我喝水。我们点了米饭、苹果和菜。饭馆不大，可是很安静。', py:'zhōng wǔ wǒ hé lǎo shī qù fàn guǎn chī fàn. lǎo shī hē chá, wǒ hē shuǐ. wǒ men diǎn le mǐ fàn, píng guǒ hé cài. fàn guǎn bú dà, kě shì hěn ān jìng.', vn:'Buổi trưa tôi và giáo viên đi nhà hàng ăn cơm. Cô uống trà, tôi uống nước. Chúng tôi gọi cơm, táo và món ăn. Nhà hàng không lớn nhưng rất yên tĩnh.'}
+      ],
+      HSK2: [
+        {title:'周末计划', cn:'这个周末我不想在家休息，我想和朋友一起去公园。上午我们先去跑步，然后在附近吃午饭。下午如果天气不错，我们还想拍很多照片。', py:'zhè ge zhōu mò wǒ bù xiǎng zài jiā xiū xi, wǒ xiǎng hé péng you yì qǐ qù gōng yuán. shàng wǔ wǒ men xiān qù pǎo bù, rán hòu zài fù jìn chī wǔ fàn. xià wǔ rú guǒ tiān qì bú cuò, wǒ men hái xiǎng pāi hěn duō zhào piàn.', vn:'Cuối tuần này tôi không muốn nghỉ ở nhà, tôi muốn cùng bạn đi công viên. Buổi sáng chúng tôi chạy bộ trước, sau đó ăn trưa gần đó. Buổi chiều nếu thời tiết đẹp, chúng tôi còn muốn chụp nhiều ảnh.'},
+        {title:'第一次上课', cn:'昨天是我第一次上中文课。老师说得不快，也很清楚。开始的时候我有一点儿紧张，可是后来我发现同学们都很友好，所以我慢慢放松了。', py:'zuó tiān shì wǒ dì yí cì shàng Zhōng wén kè. lǎo shī shuō de bú kuài, yě hěn qīng chu. kāi shǐ de shí hou wǒ yǒu yì diǎnr jǐn zhāng, kě shì hòu lái wǒ fā xiàn tóng xué men dōu hěn yǒu hǎo, suǒ yǐ wǒ màn màn fàng sōng le.', vn:'Hôm qua là buổi học tiếng Trung đầu tiên của tôi. Giáo viên nói không nhanh và rất rõ. Lúc đầu tôi hơi căng thẳng, nhưng sau đó tôi nhận ra các bạn đều rất thân thiện nên tôi dần thư giãn.'},
+        {title:'买礼物', cn:'下个月是姐姐的生日，我打算给她买一个礼物。她平时很喜欢看书，也喜欢喝咖啡，所以我准备送她一本小说和一个漂亮的杯子。', py:'xià ge yuè shì jiě jie de shēng rì, wǒ dǎ suàn gěi tā mǎi yí ge lǐ wù. tā píng shí hěn xǐ huan kàn shū, yě xǐ huan hē kā fēi, suǒ yǐ wǒ zhǔn bèi sòng tā yì běn xiǎo shuō hé yí ge piào liang de bēi zi.', vn:'Tháng sau là sinh nhật chị tôi, tôi định mua cho chị một món quà. Chị thường thích đọc sách và cũng thích uống cà phê, nên tôi chuẩn bị tặng chị một cuốn tiểu thuyết và một chiếc cốc đẹp.'}
+      ],
+      HSK3: [
+        {title:'学习的方法', cn:'很多人觉得学汉语最难的是汉字，其实只要每天坚持写一点儿、读一点儿、听一点儿，慢慢就会有进步。我每天早上背单词，晚上练习写句子，周末再和朋友一起说中文。这样的学习方法虽然不快，但是很有效。', py:'hěn duō rén jué de xué Hànyǔ zuì nán de shì Hàn zì, qí shí zhǐ yào měi tiān jiān chí xiě yì diǎnr, dú yì diǎnr, tīng yì diǎnr, màn màn jiù huì yǒu jìn bù. wǒ měi tiān zǎo shang bèi dān cí, wǎn shang liàn xí xiě jù zi, zhōu mò zài hé péng you yì qǐ shuō Zhōng wén. zhè yàng de xué xí fāng fǎ suī rán bú kuài, dàn shì hěn yǒu xiào.', vn:'Nhiều người cho rằng học tiếng Trung khó nhất là chữ Hán. Thật ra chỉ cần mỗi ngày kiên trì viết một chút, đọc một chút, nghe một chút thì dần dần sẽ tiến bộ. Tôi học từ vào buổi sáng, viết câu buổi tối, cuối tuần luyện nói với bạn. Cách học này tuy không nhanh nhưng rất hiệu quả.'},
+        {title:'一次旅行', cn:'去年夏天，我和家人去一个南方城市旅行。那里的天气很热，可是风景特别漂亮。我们白天去海边散步，晚上去夜市吃小吃，还买了很多有意思的小东西。虽然只去了三天，我却觉得自己放松了很多。', py:'qù nián xià tiān, wǒ hé jiā rén qù yí ge nán fāng chéng shì lǚ xíng. nà lǐ de tiān qì hěn rè, kě shì fēng jǐng tè bié piào liang. wǒ men bái tiān qù hǎi biān sàn bù, wǎn shang qù yè shì chī xiǎo chī, hái mǎi le hěn duō yǒu yì si de xiǎo dōng xi. suī rán zhǐ qù le sān tiān, wǒ què jué de zì jǐ fàng sōng le hěn duō.', vn:'Mùa hè năm ngoái, tôi và gia đình đi du lịch đến một thành phố phía Nam. Ở đó trời rất nóng nhưng phong cảnh rất đẹp. Ban ngày chúng tôi đi dạo bên biển, buổi tối ra chợ đêm ăn đồ ăn vặt và mua nhiều món đồ thú vị. Dù chỉ đi ba ngày, tôi vẫn cảm thấy mình được thư giãn rất nhiều.'},
+        {title:'新同事', cn:'公司来了一个新同事，名字叫李明。他工作认真，说话也很客气。刚开始的时候，他对很多事情还不太熟悉，所以我们常常主动帮助他。一个月以后，他已经可以自己完成任务了，而且和大家相处得很好。', py:'gōng sī lái le yí ge xīn tóng shì, míng zi jiào Lǐ Míng. tā gōng zuò rèn zhēn, shuō huà yě hěn kè qi. gāng kāi shǐ de shí hou, tā duì hěn duō shì qing hái bú tài shú xī, suǒ yǐ wǒ men cháng cháng zhǔ dòng bāng zhù tā. yí ge yuè yǐ hòu, tā yǐ jīng kě yǐ zì jǐ wán chéng rèn wù le, ér qiě hé dà jiā xiāng chǔ de hěn hǎo.', vn:'Công ty có một đồng nghiệp mới tên là Lý Minh. Anh ấy làm việc nghiêm túc và nói chuyện cũng rất lịch sự. Lúc đầu anh còn chưa quen nhiều việc, nên chúng tôi thường chủ động giúp đỡ. Một tháng sau, anh đã có thể tự hoàn thành nhiệm vụ và hòa hợp rất tốt với mọi người.'}
+      ],
+      HSK4: [
+        {title:'改变习惯', cn:'以前我总觉得自己没有时间学习，可是后来我发现，问题并不是时间太少，而是我没有把时间安排好。为了改变这种情况，我开始每天早起半个小时，用来背单词和听录音。坚持了两个月以后，我不仅记住了更多词汇，而且对中文发音也更敏感了。这个经历让我明白，真正重要的不是条件是否完美，而是你愿不愿意先迈出第一步。', py:'yǐ qián wǒ zǒng jué de zì jǐ méi yǒu shí jiān xué xí, kě shì hòu lái wǒ fā xiàn, wèn tí bìng bú shì shí jiān tài shǎo, ér shì wǒ méi yǒu bǎ shí jiān ān pái hǎo. wèi le gǎi biàn zhè zhǒng qíng kuàng, wǒ kāi shǐ měi tiān zǎo qǐ bàn ge xiǎo shí, yòng lái bèi dān cí hé tīng lù yīn. jiān chí le liǎng ge yuè yǐ hòu, wǒ bù jǐn jì zhù le gèng duō cí huì, ér qiě duì Zhōng wén fā yīn yě gèng mǐn gǎn le. zhè ge jīng lì ràng wǒ míng bai, zhēn zhèng zhòng yào de bù shì tiáo jiàn shì fǒu wán měi, ér shì nǐ yuàn bù yuàn yì xiān mài chū dì yī bù.', vn:'Trước đây tôi luôn cảm thấy mình không có thời gian học, nhưng sau đó tôi nhận ra vấn đề không phải vì thiếu thời gian mà vì tôi chưa sắp xếp thời gian tốt. Để thay đổi, tôi bắt đầu dậy sớm mỗi ngày nửa tiếng để học từ và nghe ghi âm. Sau hai tháng, tôi không chỉ nhớ được nhiều từ hơn mà còn nhạy hơn với phát âm tiếng Trung. Trải nghiệm này giúp tôi hiểu rằng điều quan trọng không phải là điều kiện hoàn hảo hay không, mà là bạn có sẵn sàng bước bước đầu tiên hay không.'},
+        {title:'一次误会', cn:'前几天，我和朋友约好下午三点在咖啡馆见面。可是因为路上堵车，我晚到了二十分钟。到的时候，我发现朋友看起来有点儿不高兴。我赶紧向他解释原因，他听完以后笑了，说他以为我忘了这件事。经过这次小误会，我觉得以后如果可能迟到，最好提前告诉对方，这样可以避免不必要的麻烦。', py:'qián jǐ tiān, wǒ hé péng you yuē hǎo xià wǔ sān diǎn zài kā fēi guǎn jiàn miàn. kě shì yīn wèi lù shàng dǔ chē, wǒ wǎn dào le èr shí fēn zhōng. dào de shí hou, wǒ fā xiàn péng you kàn qǐ lái yǒu diǎnr bú gāo xìng. wǒ gǎn jǐn xiàng tā jiě shì yuán yīn, tā tīng wán yǐ hòu xiào le, shuō tā yǐ wéi wǒ wàng le zhè jiàn shì. jīng guò zhè cì xiǎo wù huì, wǒ jué de yǐ hòu rú guǒ kě néng chí dào, zuì hǎo tí qián gào su duì fāng, zhè yàng kě yǐ bì miǎn bú bì yào de má fan.', vn:'Mấy hôm trước tôi hẹn bạn 3 giờ chiều ở quán cà phê. Nhưng vì tắc đường nên tôi đến muộn 20 phút. Khi tới nơi, tôi thấy bạn có vẻ không vui. Tôi vội giải thích nguyên nhân, nghe xong bạn cười và nói rằng tưởng tôi quên mất cuộc hẹn. Sau sự hiểu lầm nhỏ này, tôi thấy rằng nếu có thể đến muộn thì tốt nhất nên báo trước để tránh phiền phức không cần thiết.'},
+        {title:'练习说话', cn:'很多学生在学习中文的时候，都担心自己说错，所以不敢开口。其实，说得不标准并不可怕，可怕的是一直不练习。我以前也有这种问题，总觉得别人会笑我。后来老师告诉我，语言本来就是在不断犯错和纠正的过程中慢慢提高的。从那以后，我开始主动参加讨论，遇到不会表达的地方就马上请教。慢慢地，我发现自己的口语比以前流利多了。', py:'hěn duō xué shēng zài xué xí Zhōng wén de shí hou, dōu dān xīn zì jǐ shuō cuò, suǒ yǐ bú gǎn kāi kǒu. qí shí, shuō de bú zhǔn què bìng bú kě pà, kě pà de shì yì zhí bú liàn xí. wǒ yǐ qián yě yǒu zhè zhǒng wèn tí, zǒng jué de bié rén huì xiào wǒ. hòu lái lǎo shī gào su wǒ, yǔ yán běn lái jiù shì zài bù duàn fàn cuò hé jiū zhèng de guò chéng zhōng màn màn tí gāo de. cóng nà yǐ hòu, wǒ kāi shǐ zhǔ dòng cān jiā tǎo lùn, yù dào bú huì biǎo dá de dì fang jiù mǎ shàng qǐng jiào. màn màn de, wǒ fā xiàn zì jǐ de kǒu yǔ bǐ yǐ qián liú lì duō le.', vn:'Nhiều học sinh khi học tiếng Trung thường sợ nói sai nên không dám mở miệng. Thật ra, nói chưa chuẩn không đáng sợ, điều đáng sợ là không luyện tập. Trước đây tôi cũng như vậy, luôn nghĩ người khác sẽ cười mình. Sau đó giáo viên nói với tôi rằng ngôn ngữ vốn được nâng cao dần trong quá trình mắc lỗi và sửa lỗi. Từ đó tôi chủ động tham gia thảo luận hơn, gặp chỗ chưa biết diễn đạt thì hỏi ngay. Dần dần tôi thấy khẩu ngữ của mình trôi chảy hơn hẳn.'}
+      ],
+      HSK5: [
+        {title:'坚持的价值', cn:'在学习的过程中，很多人都希望自己能够在短时间内看到明显的进步。然而，真正扎实的能力往往不是靠突击获得的，而是通过长时间的积累慢慢形成的。以语言学习为例，背单词当然重要，可如果缺少听说读写的综合练习，这些词汇很快就会被遗忘。相反，如果能把学过的内容不断应用到真实的交流中，记忆就会更加牢固，表达也会更加自然。因此，与其追求表面的速度，不如建立一个可以长期坚持的学习节奏。', py:'zài xué xí de guò chéng zhōng, hěn duō rén dōu xī wàng zì jǐ néng gòu zài duǎn shí jiān nèi kàn dào míng xiǎn de jìn bù. rán ér, zhēn zhèng zhā shí de néng lì wǎng wǎng bú shì kào tū jī huò dé de, ér shì tōng guò cháng shí jiān de jī lěi màn màn xíng chéng de. yǐ yǔ yán xué xí wéi lì, bèi dān cí dāng rán zhòng yào, kě rú guǒ quē shǎo tīng shuō dú xiě de zōng hé liàn xí, zhè xiē cí huì hěn kuài jiù huì bèi yí wàng. xiāng fǎn, rú guǒ néng bǎ xué guò de nèi róng bù duàn yìng yòng dào zhēn shí de jiāo liú zhōng, jì yì jiù huì gèng jiā láo gù, biǎo dá yě huì gèng jiā zì rán. yīn cǐ, yǔ qí zhuī qiú biǎo miàn de sù dù, bù rú jiàn lì yí ge kě yǐ cháng qī jiān chí de xué xí jié zòu.', vn:'Trong quá trình học, nhiều người hy vọng có thể thấy tiến bộ rõ rệt trong thời gian ngắn. Tuy nhiên, năng lực vững chắc thường không có được nhờ học dồn mà được hình thành qua tích lũy lâu dài. Ví dụ như học ngôn ngữ: học từ là quan trọng, nhưng nếu thiếu luyện nghe nói đọc viết tổng hợp thì những từ đó sẽ nhanh chóng bị quên. Ngược lại, nếu có thể liên tục áp dụng nội dung đã học vào giao tiếp thật, trí nhớ sẽ chắc hơn và diễn đạt cũng tự nhiên hơn. Vì vậy, thay vì chạy theo tốc độ bề ngoài, tốt hơn nên xây dựng nhịp học có thể duy trì lâu dài.'},
+        {title:'面对变化', cn:'进入新的环境以后，人们往往需要花一段时间来重新适应。刚开始的时候，不熟悉的规则、不同的工作方式，甚至陌生的人际关系，都可能让人感到紧张甚至怀疑自己。但是如果能够保持开放的心态，主动观察、主动沟通，并且愿意接受暂时的不熟练，这种不安感通常会逐渐减弱。许多成长，正是在不断面对变化和调整自己的过程中悄悄发生的。', py:'jìn rù xīn de huán jìng yǐ hòu, rén men wǎng wǎng xū yào huā yí duàn shí jiān lái chóng xīn shì yìng. gāng kāi shǐ de shí hou, bù shú xī de guī zé, bù tóng de gōng zuò fāng shì, shèn zhì mò shēng de rén jì guān xì, dōu kě néng ràng rén gǎn dào jǐn zhāng shèn zhì huái yí zì jǐ. dàn shì rú guǒ néng gòu bǎo chí kāi fàng de xīn tài, zhǔ dòng guān chá, zhǔ dòng gōu tōng, bìng qiě yuàn yì jiē shòu zàn shí de bú shú liàn, zhè zhǒng bú ān gǎn tōng cháng huì zhú jiàn jiǎn ruò. xǔ duō chéng zhǎng, zhèng shì zài bù duàn miàn duì biàn huà hé tiáo zhěng zì jǐ de guò chéng zhōng qiāo qiāo fā shēng de.', vn:'Sau khi bước vào một môi trường mới, con người thường cần một khoảng thời gian để thích nghi lại. Lúc đầu, những quy tắc chưa quen, cách làm việc khác biệt, thậm chí các mối quan hệ xa lạ đều có thể khiến người ta căng thẳng và nghi ngờ bản thân. Nhưng nếu có thể giữ tâm thế cởi mở, chủ động quan sát, chủ động giao tiếp và chấp nhận sự chưa thành thạo tạm thời, cảm giác bất an đó thường sẽ giảm dần. Rất nhiều sự trưởng thành diễn ra âm thầm trong quá trình liên tục đối mặt với thay đổi và điều chỉnh chính mình.'},
+        {title:'沟通的意义', cn:'很多矛盾并不是因为问题本身无法解决，而是因为双方没有真正理解彼此的想法。有时候，人们在表达的时候过于急切，只想让别人接受自己的观点，却忽略了倾听的重要性。事实上，良好的沟通不仅包括清楚地说明自己的立场，还包括耐心地理解对方的感受。只有在相互理解的基础上，合作才可能真正顺利地进行。', py:'hěn duō máo dùn bìng bú shì yīn wèi wèn tí běn shēn wú fǎ jiě jué, ér shì yīn wèi shuāng fāng méi yǒu zhēn zhèng lǐ jiě bǐ cǐ de xiǎng fǎ. yǒu shí hou, rén men zài biǎo dá de shí hou guò yú jí qiè, zhǐ xiǎng ràng bié rén jiē shòu zì jǐ de guān diǎn, què hū lüè le qīng tīng de zhòng yào xìng. shì shí shàng, liáng hǎo de gōu tōng bù jǐn bāo kuò qīng chu de shuō míng zì jǐ de lì chǎng, hái bāo kuò nài xīn de lǐ jiě duì fāng de gǎn shòu. zhǐ yǒu zài xiāng hù lǐ jiě de jī chǔ shàng, hé zuò cái kě néng zhēn zhèng shùn lì de jìn xíng.', vn:'Nhiều mâu thuẫn không phải vì bản thân vấn đề không thể giải quyết mà vì hai bên chưa thực sự hiểu suy nghĩ của nhau. Có lúc mọi người quá nóng vội khi bày tỏ, chỉ muốn người khác chấp nhận quan điểm của mình mà bỏ qua tầm quan trọng của việc lắng nghe. Trên thực tế, giao tiếp tốt không chỉ là nói rõ lập trường của bản thân mà còn là kiên nhẫn hiểu cảm nhận của đối phương. Chỉ trên nền tảng thấu hiểu lẫn nhau, sự hợp tác mới có thể diễn ra suôn sẻ.'}
+      ],
+      HSK6: [
+        {title:'语言与思维', cn:'很多人在学习外语的时候，会把注意力集中在单词和语法上，这当然没有问题。然而，如果仅仅把语言看成一套规则，就很难真正掌握它。语言不仅是表达工具，更反映了一个社会的思维习惯、文化背景以及人们看待世界的方式。也就是说，真正高水平的语言学习，并不只是记住多少词汇，而是能否透过这些词汇理解背后的逻辑与情感。只有当学习者逐渐意识到这一点，他的表达才会从“正确”走向“自然”，从“能说”走向“会说”。', py:'hěn duō rén zài xué xí wài yǔ de shí hou, huì bǎ zhù yì lì jí zhōng zài dān cí hé yǔ fǎ shàng, zhè dāng rán méi yǒu wèn tí. rán ér, rú guǒ jǐn jǐn bǎ yǔ yán kàn chéng yí tào guī zé, jiù hěn nán zhēn zhèng zhǎng wò tā. yǔ yán bù jǐn shì biǎo dá gōng jù, gèng fǎn yìng le yí ge shè huì de sī wéi xí guàn, wén huà bèi jǐng yǐ jí rén men kàn dài shì jiè de fāng shì. yě jiù shì shuō, zhēn zhèng gāo shuǐ píng de yǔ yán xué xí, bìng bú shì jì zhù duō shǎo cí huì, ér shì néng fǒu tòu guò zhè xiē cí huì lǐ jiě bèi hòu de luó jí yǔ qíng gǎn. zhǐ yǒu dāng xué xí zhě zhú jiàn yì shí dào zhè yì diǎn, tā de biǎo dá cái huì cóng “zhèng què” zǒu xiàng “zì rán”, cóng “néng shuō” zǒu xiàng “huì shuō”.', vn:'Nhiều người khi học ngoại ngữ thường dồn sự chú ý vào từ vựng và ngữ pháp, điều đó dĩ nhiên không sai. Tuy nhiên, nếu chỉ xem ngôn ngữ như một bộ quy tắc thì rất khó thực sự nắm được nó. Ngôn ngữ không chỉ là công cụ biểu đạt mà còn phản ánh thói quen tư duy, bối cảnh văn hóa và cách con người nhìn thế giới. Nói cách khác, học ngôn ngữ ở trình độ cao không nằm ở chỗ nhớ được bao nhiêu từ mà ở chỗ có thể hiểu logic và cảm xúc ẩn sau những từ đó hay không. Khi người học dần nhận ra điều này, cách diễn đạt của họ mới đi từ “đúng” sang “tự nhiên”, từ “có thể nói” sang “biết nói”.'},
+        {title:'成长的节奏', cn:'现代社会强调效率，因此很多人习惯用速度来衡量一切：学习要快，成功要快，甚至连改变自己也希望立刻见效。可是，真正深层次的成长往往并不符合这种节奏。一个人价值观的形成、思维方式的成熟、情绪管理能力的提高，都需要经历反复的实践、失败与反思。如果只看短期结果，很容易因为暂时的停滞而失去信心；但如果能够把眼光放远，就会发现那些看似缓慢的积累，往往正是最可靠的力量来源。', py:'xiàn dài shè huì qiáng diào xiào lǜ, yīn cǐ hěn duō rén xí guàn yòng sù dù lái héng liáng yí qiè: xué xí yào kuài, chéng gōng yào kuài, shèn zhì lián gǎi biàn zì jǐ yě xī wàng lì kè jiàn xiào. kě shì, zhēn zhèng shēn céng cì de chéng zhǎng wǎng wǎng bìng bú fú hé zhè zhǒng jié zòu. yí ge rén jià zhí guān de xíng chéng, sī wéi fāng shì de chéng shú, qíng xù guǎn lǐ néng lì de tí gāo, dōu xū yào jīng lì fǎn fù de shí jiàn, shī bài yǔ fǎn sī. rú guǒ zhǐ kàn duǎn qī jié guǒ, hěn róng yì yīn wéi zàn shí de tíng zhì ér shī qù xìn xīn; dàn rú guǒ néng gòu bǎ yǎn guāng fàng yuǎn, jiù huì fā xiàn nà xiē kàn sì huǎn màn de jī lěi, wǎng wǎng zhèng shì zuì kě kào de lì liang lái yuán.', vn:'Xã hội hiện đại nhấn mạnh hiệu suất, vì vậy nhiều người quen dùng tốc độ để đo lường mọi thứ: học phải nhanh, thành công phải nhanh, thậm chí thay đổi bản thân cũng muốn thấy hiệu quả ngay. Nhưng sự trưởng thành ở tầng sâu thường không vận hành theo nhịp đó. Quá trình hình thành giá trị quan, sự chín muồi trong tư duy và năng lực quản lý cảm xúc của một con người đều cần những lần thực hành, thất bại và phản tư lặp đi lặp lại. Nếu chỉ nhìn kết quả ngắn hạn, ta rất dễ mất tự tin vì sự chững lại tạm thời; nhưng nếu nhìn xa hơn, sẽ nhận ra những tích lũy tưởng chừng chậm chạp ấy thường chính là nguồn sức mạnh đáng tin cậy nhất.'},
+        {title:'倾听与理解', cn:'在日常交流中，人们往往以为“表达清楚”就足够了，因此总想尽快把自己的想法说完。可是，真正高质量的沟通并不是单方面的信息输出，而是建立在倾听和理解基础上的互动。会倾听的人，不会急着判断，也不会轻易打断对方；他们更愿意先弄明白别人真正关心的是什么。正因为如此，他们在提出意见时，往往更容易被接受。某种意义上说，倾听并不是被动沉默，而是一种更深层、更有力量的表达方式。', py:'zài rì cháng jiāo liú zhōng, rén men wǎng wǎng yǐ wéi “biǎo dá qīng chu” jiù zú gòu le, yīn cǐ zǒng xiǎng jǐn kuài bǎ zì jǐ de xiǎng fǎ shuō wán. kě shì, zhēn zhèng gāo zhì liàng de gōu tōng bìng bú shì dān fāng miàn de xìn xī shū chū, ér shì jiàn lì zài qīng tīng hé lǐ jiě jī chǔ shàng de hù dòng. huì qīng tīng de rén, bú huì jí zhe pàn duàn, yě bú huì qīng yì dǎ duàn duì fāng; tā men gèng yuàn yì xiān nòng míng bai bié rén zhēn zhèng guān xīn de shì shén me. zhèng yīn wéi rú cǐ, tā men zài tí chū yì jiàn shí, wǎng wǎng gèng róng yì bèi jiē shòu. mǒu zhǒng yì yì shàng shuō, qīng tīng bìng bú shì bèi dòng chén mò, ér shì yì zhǒng gèng shēn céng, gèng yǒu lì liang de biǎo dá fāng shì.', vn:'Trong giao tiếp hằng ngày, nhiều người thường nghĩ rằng chỉ cần “biểu đạt rõ ràng” là đủ nên luôn muốn nhanh chóng nói hết suy nghĩ của mình. Nhưng giao tiếp chất lượng thực sự không phải là sự truyền thông tin một chiều, mà là tương tác được xây dựng trên nền tảng lắng nghe và thấu hiểu. Người biết lắng nghe sẽ không vội phán xét, cũng không dễ dàng cắt ngang đối phương; họ sẵn sàng tìm hiểu trước xem điều người khác thực sự quan tâm là gì. Chính vì vậy, khi đưa ra ý kiến, họ thường dễ được chấp nhận hơn. Ở một ý nghĩa nào đó, lắng nghe không phải là sự im lặng bị động mà là một cách biểu đạt sâu sắc và mạnh mẽ hơn.'}
+      ]
+    };
+
+    const state = loadState();
+    const el = id => document.getElementById(id);
+    const summaryCards = el('summaryCards');
+    const typingBody = el('typingBody');
+    const levelSelect = el('levelSelect');
+    const typingSearch = el('typingSearch');
+    const drawerBackdrop = el('drawerBackdrop');
+
+    let typingMode = 'all';
+    let filteredTypingItems = [];
+    let flashIndex = state.lastFlashIndex[state.level] || 0;
+    let flashReveal = true;
+    let reflexIndex = state.lastReflexIndex[state.level] || 0;
+    let reflexTimer = null;
+    let reflexStepTimeout = null;
+    let reflexRunning = false;
+    let storyIndex = state.lastStoryIndex[state.level] || 0;
+    let composingInput = null;
+
+    function loadState(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          typingStats: {...DEFAULT_STATE.typingStats, ...(parsed.typingStats || {})},
+          wrongWords: parsed.wrongWords || {},
+          seenFlashcards: parsed.seenFlashcards || {},
+          markedWords: parsed.markedWords || {},
+          history: Array.isArray(parsed.history) ? parsed.history : [],
+          lastStoryIndex: parsed.lastStoryIndex || {},
+          lastReflexIndex: parsed.lastReflexIndex || {},
+          lastFlashIndex: parsed.lastFlashIndex || {}
+        };
+      }catch(e){
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState(){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateSummary();
+      renderMarkedWords();
+    }
+
+    function shortMeaning(text){
+      if(!text) return '';
+      const cleaned = text
+        .replace(/\([^)]*\)/g,' ')
+        .replace(/（[^）]*）/g,' ')
+        .replace(/CL:[^;；,，]*/gi,' ')
+        .replace(/\s+/g,' ')
+        .trim();
+      const parts = cleaned
+        .split(/[;；/]/)
+        .map(s => s.trim())
+        .filter(Boolean);
+      const viHint = /[ăâđêôơưáàảãạấầẩẫậắằẳẵặéèẻẽẹếềểễệíìỉĩịóòỏõọốồổỗộớờởỡợúùủũụứừửữựýỳỷỹỵ]/i;
+      const badAscii = /^(to|and|or|also|too|fish|sum|movie|film|computer|point|brown|patent|special topic)$/i;
+      const best = parts.find(p => viHint.test(p) || !badAscii.test(p)) || parts[0] || cleaned;
+      return best
+        .replace(/^[-–,:\s]+|[-–,:\s]+$/g,'')
+        .replace(/\s+/g,' ')
+        .trim();
+    }
+
+    function levelItems(level){
+      return (window.HSK_DATA.levels[level] || []).map(item => ({
+        ...item,
+        shortMeaning: shortMeaning(item.meaning)
+      }));
+    }
+
+    function initLevelOptions(){
+      LEVELS.forEach(level => {
+        const opt = document.createElement('option');
+        opt.value = level;
+        opt.textContent = `${level} • ${window.HSK_DATA.summary[level].count} từ`;
+        levelSelect.appendChild(opt);
+      });
+      levelSelect.value = state.level;
+    }
+
+    function updateSummary(){
+      const totalByLevel = window.HSK_DATA.summary[state.level].count;
+      summaryCards.innerHTML = `
+        <div class="level-card"><small>Tên cấp độ</small><strong>${state.level} • ${totalByLevel} từ</strong></div>
+      `;
+      el('toggleHanzi').checked = state.showHanzi;
+      el('togglePinyin').checked = state.showPinyin;
+      el('speechRate').value = String(state.speechRate);
+      el('autoReflex').checked = state.autoReflex;
+      el('reflexModeText').textContent = state.autoReflex ? 'Tự động' : 'Thủ công';
+    }
+
+    function setActiveTab(tab){
+      state.activeTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
+      document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.add('hide'));
+      el(`panel-${tab}`).classList.remove('hide');
+      saveState();
+      closeDrawer();
+    }
+
+    function currentDate(){
+      return new Date().toLocaleDateString('sv-SE');
+    }
+
+    function addHistory(type, detail){
+      state.history.unshift({
+        type,
+        detail,
+        level: state.level,
+        date: currentDate(),
+        time: new Date().toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit'})
+      });
+      state.history = state.history.slice(0, 40);
+      saveState();
+    }
+
+    function renderMarkedWords(){
+      const wrap = el('markedWordsList');
+      if(!wrap) return;
+      const all = levelItems(state.level);
+      const marked = all.filter(item => state.markedWords[item.hanzi]);
+      if(!marked.length){
+        wrap.innerHTML = `<div class="marked-empty">Chưa có từ khó đã đánh dấu.</div>`;
+        return;
+      }
+      wrap.innerHTML = marked.map(item => `<div class="history-item"><div><strong>${escapeHtml(item.hanzi)} · ${escapeHtml(item.pinyin)}</strong><span>${state.level}</span></div><div class="muted">${escapeHtml(item.meaning || item.shortMeaning)}</div></div>`).join('');
+    }
+
+    function mapHistoryType(type){
+      return ({typing:'Gõ Hán tự', flashcard:'Flashcard', reflex:'Luyện phản xạ', story:'Luyện Nghe Nói'})[type] || 'Phiên học';
+    }
+
+    function pickChineseVoice(){
+      if(!window.speechSynthesis) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      return voices.find(v => /zh|cmn|yue/i.test(`${v.lang} ${v.name}`)) || null;
+    }
+
+    function speakText(text, onEnd){
+      if(!window.speechSynthesis || !text) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'zh-CN';
+      utter.rate = Number(state.speechRate);
+      const voice = pickChineseVoice();
+      if(voice) utter.voice = voice;
+      if(onEnd) utter.onend = onEnd;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function renderTyping(){
+      const query = typingSearch.value.trim().toLowerCase();
+      state.typingStats.searched = query;
+      let items = levelItems(state.level).filter(item => {
+        const baseMatch = !query || [item.hanzi, item.pinyin, item.shortMeaning, item.meaning].join(' ').toLowerCase().includes(query);
+        if(!baseMatch) return false;
+        if(typingMode === 'wrong') return (state.wrongWords[item.hanzi] || 0) > 0;
+        return true;
+      });
+      filteredTypingItems = items;
+      typingBody.innerHTML = items.map(item => {
+        const hiddenHanzi = state.showHanzi ? item.hanzi : '•••';
+        const hiddenPinyin = state.showPinyin ? item.pinyin : '•••';
+        return `
+          <tr class="pending" data-hanzi="${escapeAttr(item.hanzi)}">
+            <td>${item.stt}</td>
+            <td class="hanzi-cell" data-speak="${escapeAttr(item.hanzi)}">${escapeHtml(hiddenHanzi)}</td>
+            <td class="pinyin-cell">${escapeHtml(hiddenPinyin)}</td>
+            <td class="meaning-cell">${escapeHtml(item.shortMeaning)}</td>
+            <td><input class="practice-input" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false"></td>
+            <td><div class="result-box"><span class="lamp yellow"></span><span class="result-text">Đoán xem</span></div></td>
+          </tr>`;
+      }).join('');
+
+      typingBody.querySelectorAll('tr').forEach((row,index) => {
+        const input = row.querySelector('.practice-input');
+        const answer = filteredTypingItems[index].hanzi;
+        input.addEventListener('compositionstart', () => { composingInput = input; row.className = 'typing'; setResult(row, 'blue', 'Đang nhập…'); });
+        input.addEventListener('compositionend', () => { composingInput = null; validateInput(row, input.value, answer); });
+        input.addEventListener('input', () => {
+          if(composingInput === input) return;
+          validateInput(row, input.value, answer);
+        });
+        row.querySelector('.hanzi-cell').addEventListener('click', () => speakText(answer));
+      });
+      updateTypingStatsFromRows();
+      saveState();
+    }
+
+    function validateInput(row, value, answer){
+      const v = value.trim();
+      if(v === ''){
+        row.className = 'pending';
+        setResult(row, 'yellow', 'Đoán xem');
+      } else if(v === answer){
+        row.className = 'correct';
+        setResult(row, 'green', 'Đúng');
+        state.typingStats.correct += 1;
+        if(state.wrongWords[answer]) delete state.wrongWords[answer];
+        addHistory('typing', `Đúng: ${answer}`);
+      } else {
+        row.className = 'wrong';
+        setResult(row, 'red', 'Sai');
+        state.typingStats.wrong += 1;
+        state.wrongWords[answer] = (state.wrongWords[answer] || 0) + 1;
+      }
+      updateTypingStatsFromRows();
+      saveState();
+    }
+
+    function updateTypingStatsFromRows(){
+      const rows = [...typingBody.querySelectorAll('tr')];
+      state.typingStats.pending = rows.filter(r => r.classList.contains('pending')).length;
+      state.typingStats.typing = rows.filter(r => r.classList.contains('typing')).length;
+    }
+
+    function setResult(row, color, text){
+      row.querySelector('.result-box').innerHTML = `<span class="lamp ${color}"></span><span class="result-text">${text}</span>`;
+    }
+
+    function renderFlashcard(){
+      const items = levelItems(state.level);
+      if(!items.length) return;
+      flashIndex = Math.max(0, Math.min(flashIndex, items.length - 1));
+      const item = items[flashIndex];
+      state.lastFlashIndex[state.level] = flashIndex;
+      state.seenFlashcards[item.hanzi] = true;
+      el('flashMeta').textContent = `${state.level} • ${flashIndex + 1} / ${items.length}`;
+      el('flashHanzi').textContent = item.hanzi;
+      el('flashPinyin').textContent = flashReveal ? item.pinyin : '•••';
+      el('flashMeaning').textContent = flashReveal ? item.meaning : '•••';
+      el('flashLevelName').textContent = state.level;
+      renderMarkedWords();
+      saveState();
+    }
+
+    function nextFlash(step=1){
+      const items = levelItems(state.level);
+      flashIndex = (flashIndex + step + items.length) % items.length;
+      renderFlashcard();
+    }
+
+    function shuffleFlash(){
+      const items = levelItems(state.level);
+      flashIndex = Math.floor(Math.random() * items.length);
+      addHistory('flashcard', 'Trộn flashcard');
+      renderFlashcard();
+    }
+
+    function currentReflexList(){ return REFLEX_DATA[state.level] || REFLEX_DATA.HSK1; }
+    function currentStoryList(){ return STORY_DATA[state.level] || STORY_DATA.HSK1; }
+
+    function renderReflex(initial=false){
+      const list = currentReflexList();
+      reflexIndex = Math.max(0, Math.min(reflexIndex, list.length - 1));
+      state.lastReflexIndex[state.level] = reflexIndex;
+      const item = list[reflexIndex];
+      el('reflexMeta').textContent = `${state.level} • Câu ${reflexIndex + 1} / ${list.length}`;
+      el('reflexVn').textContent = item.vn;
+      el('reflexCn').textContent = item.cn;
+      el('reflexPinyin').textContent = item.py;
+      hideReflexAnswer();
+      el('countdownCircle').textContent = '3';
+      if(!initial) saveState();
+    }
+
+    function hideReflexAnswer(){
+      el('reflexCn').classList.add('hide');
+      el('reflexPinyin').classList.add('hide');
+    }
+
+    function revealReflexAnswer(){
+      const item = currentReflexList()[reflexIndex];
+      el('reflexCn').classList.remove('hide');
+      el('reflexPinyin').classList.remove('hide');
+      speakText(item.cn, () => {
+        if(state.autoReflex && reflexRunning){
+          reflexStepTimeout = setTimeout(() => { reflexIndex = (reflexIndex + 1) % currentReflexList().length; renderReflex(); startReflex(); }, 1200);
+        }
+      });
+      addHistory('reflex', `Luyện câu ${reflexIndex + 1}`);
+    }
+
+    function clearReflexTimers(){
+      clearInterval(reflexTimer);
+      clearTimeout(reflexStepTimeout);
+      reflexTimer = null;
+      reflexStepTimeout = null;
+    }
+
+    function startReflex(){
+      clearReflexTimers();
+      reflexRunning = true;
+      renderReflex();
+      let count = 3;
+      el('countdownCircle').textContent = count;
+      reflexTimer = setInterval(() => {
+        count -= 1;
+        if(count <= 0){
+          clearInterval(reflexTimer);
+          el('countdownCircle').textContent = '0';
+          revealReflexAnswer();
+        } else {
+          el('countdownCircle').textContent = count;
+        }
+      }, 1000);
+    }
+
+    function pauseReflex(){
+      reflexRunning = false;
+      clearReflexTimers();
+      window.speechSynthesis.cancel();
+    }
+
+    function nextReflex(){
+      pauseReflex();
+      reflexIndex = (reflexIndex + 1) % currentReflexList().length;
+      renderReflex();
+      if(state.autoReflex) startReflex();
+    }
+
+    function renderStory(initial=false){
+      const stories = currentStoryList();
+      storyIndex = Math.max(0, Math.min(storyIndex, stories.length - 1));
+      state.lastStoryIndex[state.level] = storyIndex;
+      const story = stories[storyIndex];
+      el('storyMeta').textContent = `${state.level} • Bài ${storyIndex + 1} / ${stories.length}`;
+      el('storyTitle').textContent = story.title;
+      el('storyText').textContent = story.cn;
+      el('storyPinyin').textContent = `Pinyin: ${story.py}`;
+      el('storyVn').textContent = `Nghĩa Việt: ${story.vn}`;
+      if(!initial){ addHistory('story', story.title); saveState(); }
+    }
+
+    function nextStory(){
+      const list = currentStoryList();
+      storyIndex = Math.floor(Math.random() * list.length);
+      renderStory();
+    }
+
+    function importHistoryFile(file){
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try{
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            ...structuredClone(DEFAULT_STATE),
+            ...parsed,
+            typingStats: {...DEFAULT_STATE.typingStats, ...(parsed.typingStats || {})}
+          }));
+          location.reload();
+        }catch(e){
+          alert('File JSON không hợp lệ.');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    function exportHistory(){
+      const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'hsk-master-pro-history.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function resetHistory(){
+      if(!confirm('Bạn muốn xóa toàn bộ lịch sử học trên máy này?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    }
+
+    function escapeHtml(value){
+      return String(value).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+    }
+    function escapeAttr(value){ return escapeHtml(value); }
+
+    function openDrawer(){ document.body.classList.add('drawer-open'); }
+    function closeDrawer(){ document.body.classList.remove('drawer-open'); }
+
+    function attachEvents(){
+      el('menuBtn').addEventListener('click', () => document.body.classList.contains('drawer-open') ? closeDrawer() : openDrawer());
+      drawerBackdrop.addEventListener('click', closeDrawer);
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => setActiveTab(btn.dataset.tab)));
+      levelSelect.addEventListener('change', e => {
+        state.level = e.target.value;
+        flashIndex = state.lastFlashIndex[state.level] || 0;
+        reflexIndex = state.lastReflexIndex[state.level] || 0;
+        storyIndex = state.lastStoryIndex[state.level] || 0;
+        renderTyping(); renderFlashcard(); renderReflex(true); renderStory(true); saveState();
+      });
+      el('toggleHanzi').addEventListener('change', e => { state.showHanzi = e.target.checked; renderTyping(); });
+      el('togglePinyin').addEventListener('change', e => { state.showPinyin = e.target.checked; renderTyping(); });
+      el('speechRate').addEventListener('change', e => { state.speechRate = Number(e.target.value); saveState(); });
+      el('autoReflex').addEventListener('change', e => { state.autoReflex = e.target.checked; el('reflexModeText').textContent = state.autoReflex ? 'Tự động' : 'Thủ công'; saveState(); });
+      typingSearch.addEventListener('input', renderTyping);
+      el('focusWrongBtn').addEventListener('click', () => { typingMode = typingMode === 'wrong' ? 'all' : 'wrong'; el('focusWrongBtn').textContent = typingMode === 'wrong' ? 'Hiện tất cả' : 'Ôn từ hay sai'; renderTyping(); });
+      el('flashPrevBtn').addEventListener('click', () => nextFlash(-1));
+      el('flashNextBtn').addEventListener('click', () => nextFlash(1));
+      el('flashFlipBtn').addEventListener('click', () => { flashReveal = !flashReveal; renderFlashcard(); });
+      el('toggleFlashAnswerBtn').addEventListener('click', () => { flashReveal = !flashReveal; renderFlashcard(); });
+      el('shuffleFlashBtn').addEventListener('click', shuffleFlash);
+      el('flashSpeakBtn').addEventListener('click', () => speakText(levelItems(state.level)[flashIndex].hanzi));
+      el('flashMarkBtn').addEventListener('click', () => {
+        const item = levelItems(state.level)[flashIndex];
+        state.markedWords[item.hanzi] = !state.markedWords[item.hanzi];
+        if(!state.markedWords[item.hanzi]) delete state.markedWords[item.hanzi];
+        addHistory('flashcard', `Đánh dấu: ${item.hanzi}`);
+        renderFlashcard();
+      });
+      el('reflexStartBtn').addEventListener('click', startReflex);
+      el('reflexPauseBtn').addEventListener('click', pauseReflex);
+      el('reflexNextBtn').addEventListener('click', nextReflex);
+      el('reflexRevealBtn').addEventListener('click', () => { pauseReflex(); revealReflexAnswer(); });
+      el('reflexSpeakBtn').addEventListener('click', () => speakText(currentReflexList()[reflexIndex].cn));
+      el('newStoryBtn').addEventListener('click', nextStory);
+      el('storySpeakBtn').addEventListener('click', () => speakText(currentStoryList()[storyIndex].cn));
+    }
+
+    initLevelOptions();
+    attachEvents();
+    renderTyping();
+    renderFlashcard();
+    renderReflex(true);
+    renderStory(true);
+    renderMarkedWords();
+    updateSummary();
+    setActiveTab(state.activeTab);
+  </script>
+</body>
+</html>
